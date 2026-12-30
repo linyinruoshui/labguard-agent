@@ -367,3 +367,16 @@ rocketmq:
 
 milvus:
   uri: http://localhost:19530
+
+# Phase 0 仅验证绑定，五项功能均未接线。
+labguard:
+  task-memory:
+    enabled: false
+  wiki:
+    enabled: false
+  fast-slow-compact:
+    enabled: false
+  batch-barrier:
+    enabled: false
+  evidence-verifier:
+    enabled: false
