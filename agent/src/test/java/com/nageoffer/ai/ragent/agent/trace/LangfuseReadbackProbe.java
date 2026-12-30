@@ -85,7 +85,7 @@ class LangfuseReadbackProbe {
         OtlpHttpSpanExporter exporter = OtlpHttpSpanExporter.builder()
                 .setEndpoint(ENDPOINT)
                 .addHeader("Authorization", "Basic " + Base64.getEncoder().encodeToString(
-                        "pk-lf-ragent-local:sk-lf-ragent-local".getBytes(StandardCharsets.UTF_8)))
+                        (System.getenv("LANGFUSE_PUBLIC_KEY") + ":" + System.getenv("LANGFUSE_SECRET_KEY")).getBytes(StandardCharsets.UTF_8)))
                 .addHeader("x-langfuse-ingestion-version", "4")
                 .build();
         SdkTracerProvider provider = SdkTracerProvider.builder()

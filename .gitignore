@@ -54,3 +54,8 @@ docs/temp
 frontend/*.tsbuildinfo
 frontend/vite.config.js
 frontend/vite.config.d.ts
+
+# Local settings must stay out of Git
+.env
+.env.*
+!.env.example

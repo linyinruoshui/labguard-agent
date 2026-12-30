@@ -8,7 +8,7 @@
 docker compose -f langfuse-stack-v4.compose.yaml up -d
 ```
 
-六个容器全部 healthy 后，浏览器打开 <http://localhost:3000>，用 `admin@ragent.dev` / `admintrace` 登录，项目 `ragent-service` 已经建好。
+六个容器就绪后，浏览器打开 <http://localhost:3000>，用环境变量 LF_INIT_EMAIL 和 LF_INIT_PASSWORD 对应的账户登录。启动前按 Compose 文件提供全部必需变量。
 
 ## 组件与端口
 

@@ -18,7 +18,7 @@ RESET='\033[0m'
 BASE_URL="${BASE_URL:-http://localhost:9090/api/ragent}"
 QUESTION="${QUESTION:-你是谁？你是ChatGPT么？}"
 CONCURRENCY="${CONCURRENCY:-3}"
-TOKEN="${TOKEN:-03c34afe1127412b9c7050f495966b28}"
+TOKEN="${TOKEN:-}"
 CONVERSATION_ID="${CONVERSATION_ID:-}"
 LOG_DIR="${LOG_DIR:-$(pwd)/logs}"
 
@@ -162,7 +162,7 @@ config_lines+=("${MAGENTA}▸${RESET} ${CYAN}Concurrency ${RESET}: ${YELLOW}${CO
 config_lines+=("${MAGENTA}▸${RESET} ${CYAN}Log Dir     ${RESET}: ${YELLOW}${LOG_DIR}${RESET}")
 
 if [[ -n "${TOKEN}" ]]; then
-  TOKEN_DISPLAY="${TOKEN:0:8}●●●●${TOKEN: -4}"
+  TOKEN_DISPLAY="[configured]"
   config_lines+=("${MAGENTA}▸${RESET} ${CYAN}Auth Token  ${RESET}: ${YELLOW}${TOKEN_DISPLAY}${RESET} ${GREEN}✓${RESET}")
 else
   config_lines+=("${MAGENTA}▸${RESET} ${CYAN}Auth Token  ${RESET}: ${RED}[Not Set]${RESET}")

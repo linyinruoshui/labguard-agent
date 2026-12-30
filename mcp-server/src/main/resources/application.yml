@@ -10,8 +10,8 @@ ragent:
   bit:
     datasource:
       url: jdbc:postgresql://127.0.0.1:5432/ragent_bit?client_encoding=UTF8
-      username: postgres
-      password: postgres
+      username: ${MCP_DB_USER:}
+      password: ${MCP_DB_PASSWORD:}
     pending-order:
       timeout: 5m
       scan-interval: 1m

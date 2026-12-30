@@ -55,7 +55,7 @@ import java.util.zip.ZipInputStream;
  * 运行示例:
  * <pre>
  * mvn -pl bootstrap test -Dtest=MinerUPdfUploadFlowTest \
- *     -Dmineru.test.pdf=/Users/machen/Downloads/sample.pdf \
+ *     -Dmineru.test.pdf=/path/to/sample.pdf \
  *     -DfailIfNoTests=false
  * </pre>
  * <p>

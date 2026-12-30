@@ -18,10 +18,10 @@ services:
         condition: service_healthy
     environment: &langfuse-worker-env
       NEXTAUTH_URL: http://localhost:3000
-      DATABASE_URL: postgresql://postgres:langfuse@postgres:5432/postgres
-      SALT: ragent-langfuse-local-salt
+      DATABASE_URL: postgresql://postgres:${LF_POSTGRES_PASSWORD:?set LF_POSTGRES_PASSWORD}@postgres:5432/postgres
+      SALT: "${LF_SALT:?set LF_SALT}"
       # openssl rand -hex 32，必须是 64 位 hex
-      ENCRYPTION_KEY: 9cc413bc319488878c22c7558ae3853bfc54b350e5baa2db404b660ac15bd2ef
+      ENCRYPTION_KEY: "${LF_ENCRYPTION_KEY:?set LF_ENCRYPTION_KEY}"
       # 本机排查栈不往上游回传使用统计
       TELEMETRY_ENABLED: "false"
       # 1 GiB 容器给 V8 留 768 MiB 堆，其余空间供 native buffer、线程栈与运行时使用
@@ -29,27 +29,27 @@ services:
       CLICKHOUSE_MIGRATION_URL: clickhouse://clickhouse:9000
       CLICKHOUSE_URL: http://clickhouse:8123
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: langfuse
+      CLICKHOUSE_PASSWORD: "${LF_CLICKHOUSE_PASSWORD:?set LF_CLICKHOUSE_PASSWORD}"
       # 单节点必须显式关掉，否则建表走 ON CLUSTER 直接失败
       CLICKHOUSE_CLUSTER_ENABLED: "false"
       LANGFUSE_S3_EVENT_UPLOAD_BUCKET: langfuse
       LANGFUSE_S3_EVENT_UPLOAD_REGION: auto
-      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: langfuse-minio
+      LANGFUSE_S3_EVENT_UPLOAD_ACCESS_KEY_ID: "${LF_MINIO_USER:?set LF_MINIO_USER}"
+      LANGFUSE_S3_EVENT_UPLOAD_SECRET_ACCESS_KEY: "${LF_MINIO_PASSWORD:?set LF_MINIO_PASSWORD}"
       LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT: http://minio:9000
       LANGFUSE_S3_EVENT_UPLOAD_FORCE_PATH_STYLE: "true"
       LANGFUSE_S3_EVENT_UPLOAD_PREFIX: events/
       # 不发布 minio 端口，媒体端点只能给内部地址，代价是 UI 里多模态附件预览不可用（本项目的 trace 是纯文本）
       LANGFUSE_S3_MEDIA_UPLOAD_BUCKET: langfuse
       LANGFUSE_S3_MEDIA_UPLOAD_REGION: auto
-      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
-      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: langfuse-minio
+      LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: "${LF_MINIO_USER:?set LF_MINIO_USER}"
+      LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: "${LF_MINIO_PASSWORD:?set LF_MINIO_PASSWORD}"
       LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT: http://minio:9000
       LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
       LANGFUSE_S3_MEDIA_UPLOAD_PREFIX: media/
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_AUTH: langfuse
+      REDIS_AUTH: "${LF_REDIS_PASSWORD:?set LF_REDIS_PASSWORD}"
     restart: unless-stopped
     logging:
       driver: local
@@ -70,17 +70,17 @@ services:
       - "3000:3000"
     environment:
       <<: *langfuse-worker-env
-      NEXTAUTH_SECRET: ragent-langfuse-local-nextauth-secret
+      NEXTAUTH_SECRET: "${LF_NEXTAUTH_SECRET:?set LF_NEXTAUTH_SECRET}"
       # 首次启动自动建组织、项目、账号与固定密钥，起栈即可用，不必登 UI 复制密钥
       LANGFUSE_INIT_ORG_ID: ragent-local-org
       LANGFUSE_INIT_ORG_NAME: ragent
       LANGFUSE_INIT_PROJECT_ID: ragent-local
       LANGFUSE_INIT_PROJECT_NAME: ragent-service
-      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: pk-lf-ragent-local
-      LANGFUSE_INIT_PROJECT_SECRET_KEY: sk-lf-ragent-local
-      LANGFUSE_INIT_USER_EMAIL: admin@ragent.dev
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: "${LANGFUSE_PUBLIC_KEY:?set LANGFUSE_PUBLIC_KEY}"
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: "${LANGFUSE_SECRET_KEY:?set LANGFUSE_SECRET_KEY}"
+      LANGFUSE_INIT_USER_EMAIL: "${LF_INIT_EMAIL:?set LF_INIT_EMAIL}"
       LANGFUSE_INIT_USER_NAME: admin
-      LANGFUSE_INIT_USER_PASSWORD: admintrace
+      LANGFUSE_INIT_USER_PASSWORD: "${LF_INIT_PASSWORD:?set LF_INIT_PASSWORD}"
       # Web 启动峰值高于 Worker，单独覆盖共享环境里的堆上限
       NODE_OPTIONS: --max-old-space-size=1024
     restart: unless-stopped
@@ -102,7 +102,7 @@ services:
     environment:
       CLICKHOUSE_DB: default
       CLICKHOUSE_USER: clickhouse
-      CLICKHOUSE_PASSWORD: langfuse
+      CLICKHOUSE_PASSWORD: "${LF_CLICKHOUSE_PASSWORD:?set LF_CLICKHOUSE_PASSWORD}"
     volumes:
       - ./clickhouse-config/90-local-development.xml:/etc/clickhouse-server/config.d/90-local-development.xml:ro
       - ./clickhouse-users/90-local-development.xml:/etc/clickhouse-server/users.d/90-local-development.xml:ro
@@ -134,8 +134,8 @@ services:
     # 先建出 langfuse 桶再起服务；控制台不发布，不必指定端口
     command: -c 'mkdir -p /data/langfuse && minio server --address ":9000" /data'
     environment:
-      MINIO_ROOT_USER: minio
-      MINIO_ROOT_PASSWORD: langfuse-minio
+      MINIO_ROOT_USER: "${LF_MINIO_USER:?set LF_MINIO_USER}"
+      MINIO_ROOT_PASSWORD: "${LF_MINIO_PASSWORD:?set LF_MINIO_PASSWORD}"
     volumes:
       - langfuse-minio-data:/data
     healthcheck:
@@ -160,7 +160,7 @@ services:
     image: redis:7
     # noeviction 是 BullMQ 的硬要求，改成别的策略会静默丢摄取任务
     command: >
-      --requirepass langfuse
+      --requirepass "${LF_REDIS_PASSWORD:?set LF_REDIS_PASSWORD}"
       --maxmemory 96mb
       --maxmemory-policy noeviction
     volumes:
@@ -186,7 +186,7 @@ services:
     image: postgres:17
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: langfuse
+      POSTGRES_PASSWORD: "${LF_POSTGRES_PASSWORD:?set LF_POSTGRES_PASSWORD}"
       POSTGRES_DB: postgres
       TZ: UTC
       PGTZ: UTC
